@@ -211,7 +211,14 @@ if (!card) {
     const c = $("card"); c.classList.add("shake");
     setTimeout(() => { c.classList.remove("shake"); show("s-reveal"); burst(); }, 820);
   });
-  $("b-save").addEventListener("click", () => show("s-saved"));
+  let savedSent = false;
+  $("b-save").addEventListener("click", () => {
+    show("s-saved");
+    if (EMAIL_KEY && !savedSent) {              // a quiet heads-up: she looked, and is holding on to it
+      savedSent = true;
+      emailIt("Mystery coupon saved for later: " + name, "She revealed " + name + " and is saving it for later.").catch(() => { savedSent = false; });
+    }
+  });
   $("b-cash").addEventListener("click", () => show("s-how"));
   $("b-pick").addEventListener("click", () => show("s-date"));
   $("b-back").addEventListener("click", () => show("s-how"));

@@ -147,35 +147,6 @@ function note(text) {                         // only with &debug=1 on the link:
 const NOREF = "no-referrer";                   // do not tell the notification service which site the request came from
 const pub = (message, tags) => "https://ntfy.sh/" + TOPIC + "/publish?title=" + encodeURIComponent("Mystery coupon") +
   "&message=" + encodeURIComponent(message) + "&tags=" + encodeURIComponent(tags);
-const METHODS = {
-  A: url => fetch(url, { mode: "no-cors", referrerPolicy: NOREF, cache: "no-store" }).then(() => "completed"),
-  B: url => new Promise(res => { const im = new Image(); im.referrerPolicy = NOREF; im.onload = () => res("loaded"); im.onerror = () => res("finished"); im.src = url; setTimeout(() => res("no answer in 5 s"), 5000); }),
-  C: url => new Promise(res => { const f = document.createElement("iframe"); f.referrerPolicy = NOREF; f.style.cssText = "position:absolute;width:1px;height:1px;border:0;opacity:0;left:-9px"; f.onload = () => res("frame loaded"); f.src = url; document.body.appendChild(f); setTimeout(() => res("no load event in 5 s"), 5000); }),
-  D: (url, message) => fetch("https://ntfy.sh/" + TOPIC + "?title=" + encodeURIComponent("Mystery coupon") + "&tags=eyes", { method: "POST", body: message, mode: "no-cors", referrerPolicy: NOREF }).then(() => "completed"),
-  E: url => fetch(url, { cache: "no-store" }).then(r => "HTTP " + r.status),
-};
-function directTests() {                       // debug only: the two ways a page can open the link the way the address bar does
-  const bar = document.createElement("div");
-  bar.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:10;display:flex;gap:6px;padding:8px;background:#111";
-  const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.style.cssText = "flex:1;font:600 12px system-ui;letter-spacing:0;text-transform:none;padding:10px 6px;border-radius:8px;border:1px solid #9f9;background:#111;color:#9f9"; b.addEventListener("click", fn); bar.appendChild(b); };
-  mk("Test F: new tab", () => { const w = window.open(pub("Test F from the page (new tab)", "eyes"), "_blank"); note("method F: " + (w ? "tab opened, come back to this tab" : "the browser refused to open a tab")); });
-  mk("Test G: tab that closes itself", () => { const w = window.open(pub("Test G from the page (self-closing tab)", "eyes"), "_blank"); note("method G: " + (w ? "tab opened" : "the browser refused to open a tab")); if (w) setTimeout(() => { try { w.close(); note("method G: tab closed"); } catch (e) { note("method G: could not close the tab"); } }, 1800); });
-  mk("Test H: leave this page", () => { note("method H: leaving"); location.href = pub("Test H from the page (same tab)", "eyes"); });
-  document.body.appendChild(bar);
-}
-function trial() {                            // debug only: one push per method, so the phone shows which ones get through
-  for (const k of Object.keys(METHODS)) {
-    const message = "Test " + k + " from the page";
-    Promise.resolve().then(() => METHODS[k](pub(message, "eyes"), message)).then(r => note("method " + k + ": " + r), e => note("method " + k + " FAILED: " + (e && e.name) + " " + (e && e.message)));
-  }
-}
-function send(message, tags) {                // resolves true when a request went out without the browser refusing it
-  const url = pub(message, tags);
-  note("sending: " + message + "  (online: " + navigator.onLine + ")");
-  if (navigator.onLine === false) return Promise.resolve(false);
-  return METHODS.A(url).then(r => { note("method A: " + r); return true; })
-    .catch(e => { note("method A failed: " + (e && e.name) + " " + (e && e.message)); return METHODS.B(url + "&_=" + Date.now()).then(r => { note("method B: " + r); return true; }); });
-}
 function burst() {
   const colors = ["#B58E1F", "#6E7F59", "#A9493D", "#E3C766"];
   for (let i = 0; i < 26; i++) {
@@ -191,9 +162,8 @@ function burst() {
 if (new URLSearchParams(location.search).get("reset")) {   // for testing: add &reset=1 to a card link to forget this phone's history for it
   try { localStorage.removeItem("cashed-" + id); } catch (e) {}
 }
-let peeked = false;
 if (DEBUG) directTests();
-note("page version 5, card " + id + ", " + navigator.userAgent.slice(0, 90));
+note("page version 6, card " + id + ", " + navigator.userAgent.slice(0, 90));
 if (!card) {
   show("s-error");
 } else if (iso(new Date()) > LAST_DAY) {
@@ -208,13 +178,28 @@ if (!card) {
   document.querySelectorAll(".him").forEach(e => e.textContent = HIM);
   $("date").min = iso(new Date()); $("date").max = LAST_DAY;
 
+  // The notification service only accepts the link when it is opened as a page of its own, so cashing in
+  // opens it in a tab for a moment and closes it again. This has to happen inside the tap itself.
   const finish = (line, message) => {
-    $("done-line").textContent = line; $("status").textContent = "Letting " + HIM + " know...";
-    show("s-done"); burst();
+    const url = pub(message, "c" + id);
+    const tab = window.open(url, "_blank");
+    note("cash-in: " + (tab ? "tab opened" : "the browser refused to open a tab"));
+    $("done-line").textContent = line;
     set("cashed-" + id, line);
-    send(message, "c" + id).then(ok => {
-      $("status").textContent = ok ? HIM + " has been told. No take-backs." : "Couldn't reach " + HIM + " just now. Show him this screen.";
-    });
+    show("s-done");
+    if (tab) {
+      $("status").textContent = HIM + " has been told. No take-backs.";
+      setTimeout(() => { try { tab.close(); note("cash-in: tab closed"); } catch (e) { note("cash-in: could not close the tab"); } }, 2200);
+      const back = () => { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", back); burst(); } };
+      document.addEventListener("visibilitychange", back); burst();
+    } else {                                    // pop-ups blocked: give her one button that does the same thing
+      $("status").textContent = "One more tap so " + HIM + " finds out:";
+      const link = document.createElement("a");
+      link.href = url; link.target = "_blank"; link.textContent = "Tell " + HIM;
+      link.style.cssText = "display:inline-block;margin-top:4px;padding:15px 26px;border-radius:999px;background:var(--frame);color:var(--cream);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:14px;text-decoration:none";
+      link.addEventListener("click", () => { $("status").textContent = HIM + " has been told. No take-backs."; setTimeout(() => link.remove(), 300); burst(); });
+      $("s-done").appendChild(link);
+    }
   };
 
   const already = get("cashed-" + id);
@@ -226,7 +211,6 @@ if (!card) {
   $("b-reveal").addEventListener("click", () => {
     const c = $("card"); c.classList.add("shake");
     setTimeout(() => { c.classList.remove("shake"); show("s-reveal"); burst(); }, 820);
-    if (!peeked) { peeked = true; if (DEBUG) trial(); else send("She revealed: " + name + " (not cashed in yet)", "eyes"); }
   });
   $("b-save").addEventListener("click", () => show("s-saved"));
   $("b-cash").addEventListener("click", () => show("s-how"));

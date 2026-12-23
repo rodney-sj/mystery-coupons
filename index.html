@@ -136,10 +136,15 @@ const raw = new URLSearchParams(location.search).get("c") || location.hash.repla
 const id = String(raw || "").padStart(2, "0");
 const card = CARDS[id];
 
-function send(message, tags) {                // one plain GET; resolves true if it left the phone
+function send(message, tags) {                // an image request: the plainest cross-site GET there is, nothing for a browser to block
   const url = "https://ntfy.sh/" + TOPIC + "/publish?title=" + encodeURIComponent("Mystery coupon") +
-    "&message=" + encodeURIComponent(message) + "&tags=" + encodeURIComponent(tags);
-  return fetch(url, { mode: "no-cors", keepalive: true }).then(() => true).catch(() => false);
+    "&message=" + encodeURIComponent(message) + "&tags=" + encodeURIComponent(tags) + "&_=" + Date.now();
+  return new Promise(resolve => {
+    if (navigator.onLine === false) return resolve(false);
+    let done = false; const fin = () => { if (!done) { done = true; resolve(true); } };
+    const im = new Image(); im.onload = fin; im.onerror = fin;   // the reply is not a picture, so "error" still means it was delivered
+    im.src = url; setTimeout(fin, 4000);
+  });
 }
 function burst() {
   const colors = ["#B58E1F", "#6E7F59", "#A9493D", "#E3C766"];
@@ -153,6 +158,10 @@ function burst() {
   }
 }
 
+if (new URLSearchParams(location.search).get("reset")) {   // for testing: add &reset=1 to a card link to forget this phone's history for it
+  try { localStorage.removeItem("cashed-" + id); } catch (e) {}
+}
+let peeked = false;
 if (!card) {
   show("s-error");
 } else if (iso(new Date()) > LAST_DAY) {
@@ -185,7 +194,7 @@ if (!card) {
   $("b-reveal").addEventListener("click", () => {
     const c = $("card"); c.classList.add("shake");
     setTimeout(() => { c.classList.remove("shake"); show("s-reveal"); burst(); }, 820);
-    if (!get("peeked-" + id)) { set("peeked-" + id, "1"); send("She revealed: " + name + " (not cashed in yet)", "eyes"); }
+    if (!peeked) { peeked = true; send("She revealed: " + name + " (not cashed in yet)", "eyes"); }
   });
   $("b-save").addEventListener("click", () => show("s-saved"));
   $("b-cash").addEventListener("click", () => show("s-how"));

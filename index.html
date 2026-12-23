@@ -111,6 +111,7 @@
 <script>
 // ---------- edit here ----------
 const LAST_DAY = "2027-12-31";
+const EMAIL_KEY = "";                         // Web3Forms access key. Empty = no email, she sends a text instead
 const CARDS = {                               // "in" = A Night In, "out" = A Day Out
   "01": ["in",  "Back Massage",            "Thirty minutes, no phone, no \"my hands are tired.\""],
   "02": ["in",  "Add to Cart",             "We sit down together, shop, and something of yours gets bought."],
@@ -167,24 +168,42 @@ if (!card) {
   // Cashing in opens her Messages app with the text already written. No recipient is stored here: she picks him and taps send.
   const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
   const smsLink = text => (isApple ? "sms:&body=" : "sms:?body=") + encodeURIComponent(text);
-  const done = (line, text, fresh) => {
+  const emailIt = (subject, text) => {          // sends you an email through Web3Forms; rejects if it could not
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 9000);
+    return fetch("https://api.web3forms.com/submit", {
+      method: "POST", signal: stop.signal,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ access_key: EMAIL_KEY, subject, from_name: "Mystery Coupons", message: text, coupon: name, card: id }),
+    }).then(r => r.json().catch(() => ({})).then(j => { clearTimeout(timer); if (!r.ok || j.success === false) throw new Error(j.message || "HTTP " + r.status); }));
+  };
+  const TOLD = "Steven has been told. No take-backs.";
+  const done = (line, text, state) => {         // state: "sending" | "told" | "text" | "again"
     $("done-line").textContent = line;
     $("b-text").href = smsLink(text);
-    $("status").textContent = fresh ? "Steven has been told. No take-backs." : "Steven has already been told about this one. No take-backs.";
+    $("b-text").style.display = state === "text" ? "block" : "none";
+    $("status").textContent = { sending: "Telling Steven...", told: TOLD, again: "Steven has already been told about this one. No take-backs.",
+      text: "That didn't go through. Tap the button to text it to me instead." }[state];
     show("s-done");
   };
   const finish = (line, text) => {
-    set("cashed-" + id, JSON.stringify({ line, text }));
-    done(line, text, true); burst();
-    location.href = smsLink(text);              // opens Messages straight from her tap
+    const save = told => set("cashed-" + id, JSON.stringify({ line, text, told }));
+    if (!EMAIL_KEY) {                           // no email set up: open Messages with the text written
+      save(true); done(line, text, "told"); $("b-text").style.display = "block"; burst();
+      location.href = smsLink(text);
+      return;
+    }
+    save(false); done(line, text, "sending"); burst();
+    emailIt("Mystery coupon cashed in: " + name, text)
+      .then(() => { save(true); done(line, text, "told"); })
+      .catch(() => done(line, text, "text"));
   };
 
   const already = get("cashed-" + id);
   if (already) {                              // she tapped a card she has already cashed in
     let saved = null;
     try { saved = JSON.parse(already); } catch (e) {}
-    if (saved && saved.line) done(saved.line, saved.text || ("I'm cashing in my coupon: " + name + "."), false);
-    else done(already, "I'm cashing in my coupon: " + name + ".", false);
+    const text = (saved && saved.text) || ("I'm cashing in my mystery coupon: " + name + ".");
+    done((saved && saved.line) || already, text, saved && saved.told === false ? "text" : "again");
   }
 
   $("b-reveal").addEventListener("click", () => {

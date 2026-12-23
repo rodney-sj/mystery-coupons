@@ -111,7 +111,8 @@
 <script>
 // ---------- edit here ----------
 const LAST_DAY = "2027-12-31";
-const EMAIL_KEY = "";                         // Web3Forms access key. Empty = no email, she sends a text instead
+const EMAIL_URL = "https://splitforms.com/api/submit";   // form-to-email service
+const EMAIL_KEY = "3e2a3bec477246ae9f122b8dd4cd1c45";      // its public access key. Empty = no email, she sends a text instead
 const CARDS = {                               // "in" = A Night In, "out" = A Day Out
   "01": ["in",  "Back Massage",            "Thirty minutes, no phone, no \"my hands are tired.\""],
   "02": ["in",  "Add to Cart",             "We sit down together, shop, and something of yours gets bought."],
@@ -168,12 +169,12 @@ if (!card) {
   // Cashing in opens her Messages app with the text already written. No recipient is stored here: she picks him and taps send.
   const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
   const smsLink = text => (isApple ? "sms:&body=" : "sms:?body=") + encodeURIComponent(text);
-  const emailIt = (subject, text) => {          // sends you an email through Web3Forms; rejects if it could not
+  const emailIt = (subject, text) => {          // sends you an email through the form service; rejects if it could not
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 9000);
-    return fetch("https://api.web3forms.com/submit", {
+    return fetch(EMAIL_URL, {
       method: "POST", signal: stop.signal,
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ access_key: EMAIL_KEY, subject, from_name: "Mystery Coupons", message: text, coupon: name, card: id }),
+      body: JSON.stringify({ access_key: EMAIL_KEY, subject, coupon: name, card: id, message: text }),
     }).then(r => r.json().catch(() => ({})).then(j => { clearTimeout(timer); if (!r.ok || j.success === false) throw new Error(j.message || "HTTP " + r.status); }));
   };
   const TOLD = "Steven has been told. No take-backs.";
@@ -195,7 +196,7 @@ if (!card) {
     save(false); done(line, text, "sending"); burst();
     emailIt("Mystery coupon cashed in: " + name, text)
       .then(() => { save(true); done(line, text, "told"); })
-      .catch(() => done(line, text, "text"));
+      .catch(e => { done(line, text, "text"); if (new URLSearchParams(location.search).get("debug")) $("status").textContent += " [" + (e && e.name) + ": " + (e && e.message) + "]"; });
   };
 
   const already = get("cashed-" + id);

@@ -154,6 +154,15 @@ const METHODS = {
   D: (url, message) => fetch("https://ntfy.sh/" + TOPIC + "?title=" + encodeURIComponent("Mystery coupon") + "&tags=eyes", { method: "POST", body: message, mode: "no-cors", referrerPolicy: NOREF }).then(() => "completed"),
   E: url => fetch(url, { cache: "no-store" }).then(r => "HTTP " + r.status),
 };
+function directTests() {                       // debug only: the two ways a page can open the link the way the address bar does
+  const bar = document.createElement("div");
+  bar.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:10;display:flex;gap:6px;padding:8px;background:#111";
+  const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.style.cssText = "flex:1;font:600 12px system-ui;letter-spacing:0;text-transform:none;padding:10px 6px;border-radius:8px;border:1px solid #9f9;background:#111;color:#9f9"; b.addEventListener("click", fn); bar.appendChild(b); };
+  mk("Test F: new tab", () => { const w = window.open(pub("Test F from the page (new tab)", "eyes"), "_blank"); note("method F: " + (w ? "tab opened, come back to this tab" : "the browser refused to open a tab")); });
+  mk("Test G: tab that closes itself", () => { const w = window.open(pub("Test G from the page (self-closing tab)", "eyes"), "_blank"); note("method G: " + (w ? "tab opened" : "the browser refused to open a tab")); if (w) setTimeout(() => { try { w.close(); note("method G: tab closed"); } catch (e) { note("method G: could not close the tab"); } }, 1800); });
+  mk("Test H: leave this page", () => { note("method H: leaving"); location.href = pub("Test H from the page (same tab)", "eyes"); });
+  document.body.appendChild(bar);
+}
 function trial() {                            // debug only: one push per method, so the phone shows which ones get through
   for (const k of Object.keys(METHODS)) {
     const message = "Test " + k + " from the page";
@@ -183,7 +192,8 @@ if (new URLSearchParams(location.search).get("reset")) {   // for testing: add &
   try { localStorage.removeItem("cashed-" + id); } catch (e) {}
 }
 let peeked = false;
-note("page version 4, card " + id + ", " + navigator.userAgent.slice(0, 90));
+if (DEBUG) directTests();
+note("page version 5, card " + id + ", " + navigator.userAgent.slice(0, 90));
 if (!card) {
   show("s-error");
 } else if (iso(new Date()) > LAST_DAY) {

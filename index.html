@@ -170,7 +170,7 @@ if (!card) {
   const done = (line, text, fresh) => {
     $("done-line").textContent = line;
     $("b-text").href = smsLink(text);
-    $("status").textContent = fresh ? "Your message is written. Send it to me. No take-backs." : "You already cashed this one in. Tap the button if the text never reached me.";
+    $("status").textContent = fresh ? "Steven has been told. No take-backs." : "Steven has already been told about this one. No take-backs.";
     show("s-done");
   };
   const finish = (line, text) => {

@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
 <title>Mystery Coupon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
@@ -32,6 +31,7 @@
   .btns { display:flex; flex-direction:column; gap:10px; width:100%; max-width:300px; margin-top:6px; }
   button { line-height:1.3; font:inherit; font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:14px; border-radius:999px; padding:15px 20px; cursor:pointer; border:2px solid var(--frame); background:var(--frame); color:var(--cream); }
   button.ghost { background:transparent; color:var(--frame); }
+  a.pill { display:block; line-height:1.3; font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:14px; border-radius:999px; padding:15px 20px; border:2px solid var(--frame); background:var(--frame); color:var(--cream); text-decoration:none; }
   button:active { transform:scale(.97); }
   input[type=date] { font:inherit; font-family:Georgia, serif; font-size:18px; padding:12px 14px; border:2px solid var(--frame); border-radius:12px; background:#fff; color:var(--ink); width:100%; max-width:300px; }
   .shake { animation:shake .9s ease-in-out; }
@@ -91,6 +91,7 @@
     <h1 class="name"></h1>
     <p id="done-line"></p>
     <div class="spark">✦ ✦ ✦</div>
+    <div class="btns"><a class="pill" id="b-text" href="#">Text it to <span class="him"></span></a></div>
     <p class="small" id="status"></p>
   </section>
 
@@ -110,7 +111,6 @@
 <script>
 // ---------- edit here ----------
 const HIM = "Devin";                       // the name she sees on the buttons
-const TOPIC = "cb-3fa9vere76hu14nx326rww";    // private notification channel
 const LAST_DAY = "2027-12-31";
 const CARDS = {                               // "in" = A Night In, "out" = A Day Out
   "01": ["in",  "Back Massage",            "Thirty minutes, no phone, no \"my hands are tired.\""],
@@ -137,16 +137,6 @@ const raw = new URLSearchParams(location.search).get("c") || location.hash.repla
 const id = String(raw || "").padStart(2, "0");
 const card = CARDS[id];
 
-const DEBUG = !!new URLSearchParams(location.search).get("debug");
-function note(text) {                         // only with &debug=1 on the link: shows what happened to each notification
-  if (!DEBUG) return;
-  let d = document.getElementById("debug");
-  if (!d) { d = document.createElement("pre"); d.id = "debug"; d.style.cssText = "position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 10px;background:#111;color:#9f9;font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:40vh;overflow:auto;z-index:9"; document.body.appendChild(d); }
-  d.textContent += new Date().toLocaleTimeString() + "  " + text + "\n";
-}
-const NOREF = "no-referrer";                   // do not tell the notification service which site the request came from
-const pub = (message, tags) => "https://ntfy.sh/" + TOPIC + "/publish?title=" + encodeURIComponent("Mystery coupon") +
-  "&message=" + encodeURIComponent(message) + "&tags=" + encodeURIComponent(tags);
 function burst() {
   const colors = ["#B58E1F", "#6E7F59", "#A9493D", "#E3C766"];
   for (let i = 0; i < 26; i++) {
@@ -162,8 +152,6 @@ function burst() {
 if (new URLSearchParams(location.search).get("reset")) {   // for testing: add &reset=1 to a card link to forget this phone's history for it
   try { localStorage.removeItem("cashed-" + id); } catch (e) {}
 }
-if (DEBUG) directTests();
-note("page version 6, card " + id + ", " + navigator.userAgent.slice(0, 90));
 if (!card) {
   show("s-error");
 } else if (iso(new Date()) > LAST_DAY) {
@@ -178,34 +166,27 @@ if (!card) {
   document.querySelectorAll(".him").forEach(e => e.textContent = HIM);
   $("date").min = iso(new Date()); $("date").max = LAST_DAY;
 
-  // The notification service only accepts the link when it is opened as a page of its own, so cashing in
-  // opens it in a tab for a moment and closes it again. This has to happen inside the tap itself.
-  const finish = (line, message) => {
-    const url = pub(message, "c" + id);
-    const tab = window.open(url, "_blank");
-    note("cash-in: " + (tab ? "tab opened" : "the browser refused to open a tab"));
+  // Cashing in opens her Messages app with the text already written. No recipient is stored here: she picks him and taps send.
+  const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  const smsLink = text => (isApple ? "sms:&body=" : "sms:?body=") + encodeURIComponent(text);
+  const done = (line, text, fresh) => {
     $("done-line").textContent = line;
-    set("cashed-" + id, line);
+    $("b-text").href = smsLink(text);
+    $("status").textContent = fresh ? "Your message is written. Pick " + HIM + " and hit send. No take-backs." : "You already cashed this one in. Tap the button if the text never went out.";
     show("s-done");
-    if (tab) {
-      $("status").textContent = HIM + " has been told. No take-backs.";
-      setTimeout(() => { try { tab.close(); note("cash-in: tab closed"); } catch (e) { note("cash-in: could not close the tab"); } }, 2200);
-      const back = () => { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", back); burst(); } };
-      document.addEventListener("visibilitychange", back); burst();
-    } else {                                    // pop-ups blocked: give her one button that does the same thing
-      $("status").textContent = "One more tap so " + HIM + " finds out:";
-      const link = document.createElement("a");
-      link.href = url; link.target = "_blank"; link.textContent = "Tell " + HIM;
-      link.style.cssText = "display:inline-block;margin-top:4px;padding:15px 26px;border-radius:999px;background:var(--frame);color:var(--cream);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:14px;text-decoration:none";
-      link.addEventListener("click", () => { $("status").textContent = HIM + " has been told. No take-backs."; setTimeout(() => link.remove(), 300); burst(); });
-      $("s-done").appendChild(link);
-    }
+  };
+  const finish = (line, text) => {
+    set("cashed-" + id, JSON.stringify({ line, text }));
+    done(line, text, true); burst();
+    location.href = smsLink(text);              // opens Messages straight from her tap
   };
 
   const already = get("cashed-" + id);
   if (already) {                              // she tapped a card she has already cashed in
-    $("done-line").textContent = already; $("status").textContent = "You already cashed this one in.";
-    show("s-done");
+    let saved = null;
+    try { saved = JSON.parse(already); } catch (e) {}
+    if (saved && saved.line) done(saved.line, saved.text || ("I'm cashing in my coupon: " + name + "."), false);
+    else done(already, "I'm cashing in my coupon: " + name + ".", false);
   }
 
   $("b-reveal").addEventListener("click", () => {
@@ -217,11 +198,11 @@ if (!card) {
   $("b-pick").addEventListener("click", () => show("s-date"));
   $("b-back").addEventListener("click", () => show("s-how"));
   $("b-him").addEventListener("click", () =>
-    finish(HIM + " is on it. He'll take care of the details.", "She cashed in: " + name + ". You handle the details."));
+    finish(HIM + " is on it. He'll take care of the details.", "I'm cashing in my mystery coupon: " + name + ". You handle the details."));
   $("b-confirm").addEventListener("click", () => {
     const d = $("date").value;
     if (!d || d < $("date").min || d > LAST_DAY) { $("date-note").textContent = "Pick a day between today and December 31, 2027."; return; }
-    finish("It's a date: " + pretty(d) + ".", "She cashed in: " + name + " for " + pretty(d) + ".");
+    finish("It's a date: " + pretty(d) + ".", "I'm cashing in my mystery coupon: " + name + ". I pick " + pretty(d) + ".");
   });
 }
 </script>

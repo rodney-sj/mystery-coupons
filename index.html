@@ -136,15 +136,28 @@ const raw = new URLSearchParams(location.search).get("c") || location.hash.repla
 const id = String(raw || "").padStart(2, "0");
 const card = CARDS[id];
 
-function send(message, tags) {                // an image request: the plainest cross-site GET there is, nothing for a browser to block
-  const url = "https://ntfy.sh/" + TOPIC + "/publish?title=" + encodeURIComponent("Mystery coupon") +
-    "&message=" + encodeURIComponent(message) + "&tags=" + encodeURIComponent(tags) + "&_=" + Date.now();
+const DEBUG = !!new URLSearchParams(location.search).get("debug");
+function note(text) {                         // only with &debug=1 on the link: shows what happened to each notification
+  if (!DEBUG) return;
+  let d = document.getElementById("debug");
+  if (!d) { d = document.createElement("pre"); d.id = "debug"; d.style.cssText = "position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 10px;background:#111;color:#9f9;font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:40vh;overflow:auto;z-index:9"; document.body.appendChild(d); }
+  d.textContent += new Date().toLocaleTimeString() + "  " + text + "\n";
+}
+function beacon(url) {                        // fallback: an image request, which needs no permission from the other site
   return new Promise(resolve => {
-    if (navigator.onLine === false) return resolve(false);
-    let done = false; const fin = () => { if (!done) { done = true; resolve(true); } };
-    const im = new Image(); im.onload = fin; im.onerror = fin;   // the reply is not a picture, so "error" still means it was delivered
-    im.src = url; setTimeout(fin, 4000);
+    let done = false; const fin = how => { if (!done) { done = true; note("image fallback: " + how); resolve(true); } };
+    const im = new Image(); im.onload = () => fin("loaded"); im.onerror = () => fin("finished"); im.src = url; setTimeout(() => fin("no answer in 4 s"), 4000);
   });
+}
+function send(message, tags) {                // resolves true when the notification service confirmed it, or the fallback went out
+  const url = "https://ntfy.sh/" + TOPIC + "/publish?title=" + encodeURIComponent("Mystery coupon") +
+    "&message=" + encodeURIComponent(message) + "&tags=" + encodeURIComponent(tags);
+  note("sending: " + message + "  (online: " + navigator.onLine + ")");
+  if (navigator.onLine === false) return Promise.resolve(false);
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 6000);
+  return fetch(url, { cache: "no-store", signal: stop.signal })
+    .then(r => { clearTimeout(timer); note("service answered HTTP " + r.status); if (r.ok) return true; return r.text().then(t => { note(t.slice(0, 200)); return beacon(url + "&_=" + Date.now()); }); })
+    .catch(e => { clearTimeout(timer); note("request failed: " + (e && e.name) + " " + (e && e.message)); return beacon(url + "&_=" + Date.now()); });
 }
 function burst() {
   const colors = ["#B58E1F", "#6E7F59", "#A9493D", "#E3C766"];
@@ -162,6 +175,7 @@ if (new URLSearchParams(location.search).get("reset")) {   // for testing: add &
   try { localStorage.removeItem("cashed-" + id); } catch (e) {}
 }
 let peeked = false;
+note("page version 3, card " + id + ", " + navigator.userAgent.slice(0, 90));
 if (!card) {
   show("s-error");
 } else if (iso(new Date()) > LAST_DAY) {

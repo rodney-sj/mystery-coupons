@@ -162,7 +162,7 @@ function burst() {
 }
 
 if (new URLSearchParams(location.search).get("reset")) {   // for testing: add &reset=1 to a card link to forget this phone's history for it
-  try { localStorage.removeItem("cashed-" + id); } catch (e) {}
+  try { localStorage.removeItem("used-" + id); } catch (e) {}
 }
 if (!card) {
   show("s-error");
@@ -198,7 +198,7 @@ if (!card) {
     show("s-done");
   };
   const finish = (line, text) => {
-    const save = told => set("cashed-" + id, JSON.stringify({ line, text, told }));
+    const save = told => set("used-" + id, JSON.stringify({ line, text, told }));
     if (!EMAIL_KEY) {                           // no email set up: open Messages with the text written
       save(true); done(line, text, "told"); $("b-text").style.display = "block"; burst();
       location.href = smsLink(text);
@@ -210,7 +210,7 @@ if (!card) {
       .catch(e => { done(line, text, "text"); if (new URLSearchParams(location.search).get("debug")) $("status").textContent += " [" + (e && e.name) + ": " + (e && e.message) + "]"; });
   };
 
-  const already = get("cashed-" + id);
+  const already = get("used-" + id);
   if (already) {                              // she tapped a card she has already cashed in
     let saved = null;
     try { saved = JSON.parse(already); } catch (e) {}

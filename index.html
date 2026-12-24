@@ -27,7 +27,8 @@
 
   .card { position:relative; width:100%; max-width:420px; border-radius:26px; padding:11px; background:linear-gradient(160deg, var(--card0), var(--card1));
           box-shadow:0 1px 0 rgba(255,255,255,.07) inset, 0 30px 60px -18px var(--shadow), 0 10px 22px -10px var(--shadow); transform-style:preserve-3d;
-          animation:arrive 1s var(--e) backwards; overflow:hidden; }
+          overflow:hidden; }
+  .card.arrive { animation:arrive 1s var(--e) backwards; }
   @keyframes arrive { from { opacity:0; transform:translateY(26px) scale(.965); } }
   .card::after { content:""; position:absolute; top:-20%; bottom:-20%; left:-60%; width:45%; pointer-events:none; transform:skewX(-18deg);
           background:linear-gradient(90deg, transparent, rgba(255,241,191,.10), transparent); animation:sheen 7s ease-in-out 1.6s infinite; }
@@ -115,7 +116,7 @@
 <body>
 <div class="sky" id="sky"></div>
 <canvas id="fx"></canvas>
-<main class="card" id="card">
+<main class="card arrive" id="card">
   <span class="tw" style="left:8%;top:4.4%;font-size:12px">✦</span><span class="tw" style="right:9%;top:5%;font-size:9px;animation-delay:.9s">✦</span><span class="tw" style="left:9%;bottom:5%;font-size:9px;animation-delay:1.7s">✦</span><span class="tw" style="right:8%;bottom:4.4%;font-size:12px;animation-delay:.4s">✦</span>
 <div class="inner">
 
@@ -203,6 +204,7 @@ const CARDS = {                               // "in" = A Night In, "out" = A Da
 };
 // --------------------------------
 const $ = x => document.getElementById(x);
+$("card").addEventListener("animationend", e => { if (e.animationName === "arrive") $("card").classList.remove("arrive"); });   // the entrance plays once and never again
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const show = (id, now) => {                    // the current screen eases out, then the next one settles in line by line
   const go = () => document.querySelectorAll(".step").forEach(s => { s.classList.remove("leave"); s.classList.toggle("on", s.id === id); });
@@ -316,7 +318,7 @@ if (!card) {
   $("b-reveal").addEventListener("click", () => {
     const c = $("card");                        // the card turns over: front away, reveal toward her, with a flash of gold
     if (calm) return show("s-reveal", true);
-    c.classList.add("turn-out");
+    c.classList.remove("arrive"); c.classList.add("turn-out");
     setTimeout(() => { show("s-reveal", true); c.classList.remove("turn-out"); c.classList.add("turn-in"); setTimeout(() => burst(110), 260); }, 400);
     setTimeout(() => c.classList.remove("turn-in"), 2100);
   });

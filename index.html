@@ -7,69 +7,122 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Mystery Coupon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,600&display=swap" rel="stylesheet">
 <style>
-  :root { --green:#7A8C5C; --red:#C2323A; --bg:#0E0E0F; --card:#1C1C1E; --ink:#EFEDE8; --muted:#A8A6A1; --field:#2A2A2D; --gold:#D4AF4C; --glint:#FFF1BF; }
-  body.out { --red:#B3262D; --bg:#D8D5CE; --card:#F4F2EE; --ink:#1C1C1E; --muted:#6B665C; --field:#FFFFFF; --gold:#A8801A; --glint:#E7C766; }
-  * { box-sizing:border-box; }
+  :root { --red:#C2323A; --bg0:#1B1B1F; --bg1:#060607; --card0:#242427; --card1:#161618; --ink:#F1EEE8; --muted:#A8A6A1; --field:#2A2A2D;
+          --gold:#D4AF4C; --gold2:#B8902F; --glint:#FFF1BF; --line:rgba(212,175,76,.55); --shadow:rgba(0,0,0,.6); --e:cubic-bezier(.22,1,.36,1); }
+  body.out { --red:#B3262D; --bg0:#F3F0EA; --bg1:#D3CFC6; --card0:#FFFEFB; --card1:#F3F0EA; --ink:#1C1C1E; --muted:#6B665C; --field:#FFFFFF;
+          --gold:#A8801A; --gold2:#8C6A12; --glint:#E7C766; --line:rgba(168,128,26,.6); --shadow:rgba(60,50,30,.28); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { min-height:100%; margin:0; }
-  body { background:var(--bg); color:var(--ink); font-family:"Playfair Display", Georgia, serif; display:flex; align-items:center; justify-content:center; padding:20px; min-height:100vh; overflow-x:hidden; }
-  .card { position:relative; width:100%; max-width:420px; background:var(--card); border-radius:22px; padding:10px; box-shadow:0 18px 40px rgba(0,0,0,.35); }
-  .inner { border:2px solid var(--green); border-radius:14px; padding:30px 22px 26px; text-align:center; min-height:470px; display:flex; align-items:center; justify-content:center; }
-  .step { display:none; flex-direction:column; align-items:center; gap:14px; width:100%; }
-  .step.on { display:flex; animation:rise .45s ease-out; }
-  .step.pop.on { animation:pop .8s cubic-bezier(.2,1.4,.4,1); }
-  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-  @keyframes pop { 0% { opacity:0; transform:scale(.55) rotate(-4deg); } 60% { opacity:1; } 100% { transform:none; } }
-  .caps { font-weight:700; letter-spacing:.2em; text-transform:uppercase; font-size:13px; color:var(--gold); }
-  .rule { display:flex; align-items:center; gap:12px; width:100%; }
-  .rule::before, .rule::after { content:""; flex:1; height:2px; background:var(--red); border-radius:2px; }
-  h1 { font-style:italic; font-weight:600; font-size:42px; line-height:1.08; margin:6px 0 0; color:var(--ink); }
-  h1, h2 { padding:0 .12em .08em; background:linear-gradient(105deg, var(--ink) 0%, var(--ink) 38%, var(--gold) 46%, var(--glint) 50%, var(--gold) 54%, var(--ink) 62%, var(--ink) 100%); background-size:260% 100%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:shine 3.6s ease-in-out infinite; }
-  @keyframes shine { 0% { background-position:120% 0; } 55%, 100% { background-position:-20% 0; } }
-  h2 { font-style:italic; font-weight:600; font-size:28px; line-height:1.15; margin:0; color:var(--ink); }
-  p { font-family:Georgia, serif; font-size:17px; line-height:1.45; margin:0; max-width:30ch; }
-  .small { font-size:13px; color:var(--muted); }
-  .spark { color:var(--red); font-size:20px; letter-spacing:.6em; padding-left:.6em; }
-  .spark i { font-style:normal; color:var(--gold); animation:twinkle 2.4s ease-in-out infinite; display:inline-block; }
-  .spark i:last-child { animation-delay:1.2s; }
-  @keyframes twinkle { 0%, 100% { opacity:.45; transform:scale(.8); } 50% { opacity:1; transform:scale(1.15); } }
-  .tw { position:absolute; color:var(--gold); pointer-events:none; animation:twinkle 3s ease-in-out infinite; }
-  .btns { display:flex; flex-direction:column; gap:10px; width:100%; max-width:300px; margin-top:6px; }
-  button { line-height:1.3; font:inherit; font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:14px; border-radius:999px; padding:15px 20px; cursor:pointer; border:2px solid var(--gold); background:var(--ink); color:var(--card); }
-  button.ghost { background:transparent; color:var(--ink); border-color:var(--green); }
-  a.pill { display:block; line-height:1.3; font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:14px; border-radius:999px; padding:15px 20px; border:2px solid var(--gold); background:var(--ink); color:var(--card); text-decoration:none; }
-  button:active { transform:scale(.97); }
-  input[type=date] { font:inherit; font-family:Georgia, serif; font-size:18px; padding:12px 14px; border:2px solid var(--green); border-radius:12px; background:var(--field); color:var(--ink); color-scheme:dark; width:100%; max-width:300px; }
-  .shake { animation:shake .9s ease-in-out; }
-  @keyframes shake { 0%,100% { transform:none; } 15% { transform:rotate(-3deg) scale(1.02); } 30% { transform:rotate(3deg) scale(1.04); } 45% { transform:rotate(-3deg) scale(1.06); } 60% { transform:rotate(3deg) scale(1.08); } 80% { transform:scale(.9); opacity:.2; } }
-  .bit { position:absolute; left:50%; top:42%; width:9px; height:9px; border-radius:50%; pointer-events:none; animation:fly 1.1s ease-out forwards; }
-  .bit.star { width:auto; height:auto; border-radius:0; background:none !important; color:var(--red); font-size:18px; }
-  .bit.gold { color:var(--gold); }
+  body { background:radial-gradient(120% 90% at 50% 30%, var(--bg0), var(--bg1)) fixed; color:var(--ink); font-family:"Playfair Display", Georgia, serif;
+         display:flex; align-items:center; justify-content:center; padding:20px; min-height:100vh; min-height:100dvh; overflow:hidden; perspective:1400px; }
+
+  /* slow gold dust drifting up behind the card */
+  .sky { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+  .mote { position:absolute; bottom:-12px; border-radius:50%; background:var(--gold); box-shadow:0 0 8px 1px var(--gold); opacity:0; animation:drift linear infinite; }
+  @keyframes drift { 0% { transform:translate3d(0,0,0); opacity:0; } 12% { opacity:var(--o); } 85% { opacity:var(--o); } 100% { transform:translate3d(var(--sx), -112vh, 0); opacity:0; } }
+  #fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; }
+
+  .card { position:relative; width:100%; max-width:420px; border-radius:26px; padding:11px; background:linear-gradient(160deg, var(--card0), var(--card1));
+          box-shadow:0 1px 0 rgba(255,255,255,.07) inset, 0 30px 60px -18px var(--shadow), 0 10px 22px -10px var(--shadow); transform-style:preserve-3d;
+          animation:arrive 1s var(--e) backwards; overflow:hidden; }
+  @keyframes arrive { from { opacity:0; transform:translateY(26px) scale(.965); } }
+  .card::after { content:""; position:absolute; top:-20%; bottom:-20%; left:-60%; width:45%; pointer-events:none; transform:skewX(-18deg);
+          background:linear-gradient(90deg, transparent, rgba(255,241,191,.10), transparent); animation:sheen 7s ease-in-out 1.6s infinite; }
+  @keyframes sheen { 0%, 62% { left:-60%; } 100% { left:130%; } }
+  .card.turn-out { animation:turnOut .4s cubic-bezier(.55,0,.85,.35) forwards; }
+  .card.turn-in { animation:turnIn .85s var(--e) backwards, glow 1.6s ease-out; }
+  @keyframes turnOut { to { transform:rotateY(90deg) scale(.94); } }
+  @keyframes turnIn { from { transform:rotateY(-90deg) scale(.94); } }
+  @keyframes glow { 0% { box-shadow:0 0 0 0 rgba(212,175,76,.0), 0 30px 60px -18px var(--shadow); } 30% { box-shadow:0 0 46px 6px rgba(212,175,76,.45), 0 30px 60px -18px var(--shadow); } 100% { box-shadow:0 0 0 0 rgba(212,175,76,0), 0 30px 60px -18px var(--shadow); } }
+
+  .inner { position:relative; border:1px solid var(--line); border-radius:17px; padding:34px 24px 30px; text-align:center; min-height:500px; display:flex; align-items:center; justify-content:center; }
+  .inner::before { content:""; position:absolute; inset:5px; border:1px solid var(--line); opacity:.45; border-radius:12px; pointer-events:none; }
+  .tw { position:absolute; color:var(--gold); pointer-events:none; animation:twinkle 3.4s ease-in-out infinite; z-index:1; }
+  @keyframes twinkle { 0%, 100% { opacity:.25; transform:scale(.7) rotate(0deg); } 50% { opacity:1; transform:scale(1.1) rotate(45deg); } }
+
+  .step { display:none; flex-direction:column; align-items:center; gap:16px; width:100%; transition:opacity .2s ease, transform .2s ease; }
+  .step.on { display:flex; }
+  .step.leave { opacity:0; transform:translateY(-8px); }
+  /* each line of a screen settles in one after another */
+  .step.on > * { animation:up .85s var(--e) calc(var(--i, 0) * 95ms + 60ms) backwards; }
+  .step > :nth-child(2) { --i:1; } .step > :nth-child(3) { --i:2; } .step > :nth-child(4) { --i:3; } .step > :nth-child(5) { --i:4; } .step > :nth-child(6) { --i:5; } .step > :nth-child(7) { --i:6; }
+  @keyframes up { from { opacity:0; transform:translateY(16px); filter:blur(6px); } }
+
+  .caps { font-family:"Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight:600; letter-spacing:.32em; text-indent:.32em; text-transform:uppercase; font-size:11.5px; color:var(--gold); }
+  .rule { display:flex; align-items:center; gap:14px; width:100%; }
+  .rule::before, .rule::after { content:""; flex:1; height:1px; }
+  .rule::before { background:linear-gradient(90deg, transparent, var(--gold)); } .rule::after { background:linear-gradient(270deg, transparent, var(--gold)); }
+  h1, h2 { font-style:italic; font-weight:600; margin:0; padding:0 .12em .1em; color:var(--ink); letter-spacing:-.005em;
+           background:linear-gradient(105deg, var(--ink) 0%, var(--ink) 40%, var(--gold) 47%, var(--glint) 50%, var(--gold) 53%, var(--ink) 60%, var(--ink) 100%);
+           background-size:280% 100%; background-position:120% 0; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  h1 { font-size:44px; line-height:1.06; margin-top:4px; } h2 { font-size:29px; line-height:1.15; }
+  .step.on > h1, .step.on > h2 { animation:up .95s var(--e) calc(var(--i, 0) * 95ms + 60ms) backwards, shine 5.2s ease-in-out 1.3s infinite; }
+  @keyframes shine { 0% { background-position:120% 0; } 45%, 100% { background-position:-20% 0; } }
+  p { font-size:17px; line-height:1.5; margin:0; max-width:29ch; }
+  .small { font-family:"Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight:500; font-size:11.5px; letter-spacing:.06em; color:var(--muted); line-height:1.6; max-width:none; }
+  .ask { font-weight:700; }
+
+  /* ornament: two hairlines growing out from a beating heart */
+  .orn { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; color:var(--red); font-size:17px; line-height:1; }
+  .orn::before, .orn::after { content:""; width:64px; height:1px; transform-origin:right; animation:grow 1.1s var(--e) .5s backwards; }
+  .orn::before { background:linear-gradient(90deg, transparent, var(--gold)); } .orn::after { background:linear-gradient(270deg, transparent, var(--gold)); transform-origin:left; }
+  .orn b { font-weight:400; display:inline-block; animation:beat 2.6s ease-in-out 1.2s infinite; }
+  @keyframes grow { from { transform:scaleX(0); opacity:0; } }
+  @keyframes beat { 0%, 30%, 100% { transform:scale(1); } 10% { transform:scale(1.28); } 20% { transform:scale(1.08); } }
+
+  .btns { display:flex; flex-direction:column; gap:11px; width:100%; max-width:300px; margin-top:6px; }
+  button, a.pill { position:relative; overflow:hidden; display:block; width:100%; font-family:"Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight:600; letter-spacing:.2em; text-indent:.2em; text-transform:uppercase;
+          font-size:12px; line-height:1.35; border-radius:999px; padding:16px 20px; cursor:pointer; text-decoration:none; text-align:center; border:0; color:#1C1A14;
+          background:linear-gradient(135deg, #EBD389 0%, #C9A13B 42%, #F3E1A6 58%, #B98E2C 100%); box-shadow:0 1px 0 rgba(255,255,255,.55) inset, 0 10px 22px -10px rgba(150,110,20,.75);
+          transition:transform .18s var(--e), box-shadow .18s var(--e), background-color .2s; }
+  button::after, a.pill::after { content:""; position:absolute; top:0; bottom:0; left:-70%; width:50%; transform:skewX(-20deg); background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation:sweep 4.6s ease-in-out 2s infinite; }
+  @keyframes sweep { 0%, 70% { left:-70%; } 100% { left:140%; } }
+  button.ghost { background:transparent; color:var(--ink); box-shadow:0 0 0 1px var(--line) inset; }
+  button.ghost::after { display:none; }
+  button:active, a.pill:active { transform:scale(.965); box-shadow:0 1px 0 rgba(255,255,255,.4) inset, 0 4px 10px -6px rgba(150,110,20,.7); }
+  button.ghost:active { box-shadow:0 0 0 1px var(--gold) inset; background:rgba(212,175,76,.08); }
+  input[type=date] { font:inherit; font-size:18px; padding:13px 14px; border:1px solid var(--line); border-radius:14px; background:var(--field); color:var(--ink); color-scheme:dark; width:100%; max-width:300px; text-align:center; }
   body.out input[type=date] { color-scheme:light; }
-  @keyframes fly { from { transform:translate(-50%,-50%) scale(1); opacity:1; } to { transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.4) rotate(220deg); opacity:0; } }
-  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+
+  /* the seal on the confirmation screen: a gold ring that draws itself around a heart */
+  .seal { width:74px; height:74px; }
+  .seal circle { fill:none; stroke:var(--gold); stroke-width:1.5; stroke-linecap:round; stroke-dasharray:214; stroke-dashoffset:214; transform:rotate(-90deg); transform-origin:center; }
+  .seal .r2 { stroke-width:.8; opacity:.5; stroke-dasharray:182; stroke-dashoffset:182; }
+  .seal path { fill:var(--red); transform-origin:center; transform:scale(0); }
+  .step.on .seal circle { animation:draw 1.3s var(--e) .25s forwards; }
+  .step.on .seal .r2 { animation-delay:.45s; }
+  .step.on .seal path { animation:stamp .7s cubic-bezier(.2,1.5,.4,1) 1s forwards, beat 2.6s ease-in-out 2.4s infinite; }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  @keyframes stamp { to { transform:scale(1); } }
+  #s-done h1 { font-size:36px; }
+  @media (max-width:360px) { h1 { font-size:38px; } .inner { padding:28px 18px 26px; } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } .seal circle { stroke-dashoffset:0; } .seal path { transform:none; } h1, h2 { background-position:-20% 0; } }
 </style>
 </head>
 <body>
+<div class="sky" id="sky"></div>
+<canvas id="fx"></canvas>
 <main class="card" id="card">
-  <span class="tw" style="left:8%;top:4.2%;font-size:14px">✦</span><span class="tw" style="right:9%;top:5%;font-size:10px;animation-delay:.9s">✦</span><span class="tw" style="left:9%;bottom:5%;font-size:10px;animation-delay:1.7s">✦</span><span class="tw" style="right:8%;bottom:4.2%;font-size:14px;animation-delay:.4s">✦</span>
+  <span class="tw" style="left:8%;top:4.4%;font-size:12px">✦</span><span class="tw" style="right:9%;top:5%;font-size:9px;animation-delay:.9s">✦</span><span class="tw" style="left:9%;bottom:5%;font-size:9px;animation-delay:1.7s">✦</span><span class="tw" style="right:8%;bottom:4.4%;font-size:12px;animation-delay:.4s">✦</span>
 <div class="inner">
 
   <section class="step on" id="s-front">
     <div class="caps rule">Mystery coupon</div>
     <h1 id="category">A Night In</h1>
-    <div class="spark"><i>✦</i> ♥ <i>✦</i></div>
+    <div class="orn"><b>♥</b></div>
     <div class="btns"><button id="b-reveal" type="button">Reveal it</button></div>
     <p class="small">Good through December 31, 2027</p>
   </section>
 
-  <section class="step pop" id="s-reveal">
+  <section class="step" id="s-reveal">
     <div class="caps rule">You got</div>
     <h1 class="name"></h1>
     <p class="deal"></p>
-    <div class="spark"><i>✦</i> ♥ <i>✦</i></div>
-    <p><strong>Would you like to cash in this coupon?</strong></p>
+    <div class="orn"><b>♥</b></div>
+    <p class="ask">Would you like to cash in this coupon?</p>
     <div class="btns">
       <button id="b-cash" type="button">Yes, cash it in</button>
       <button id="b-save" type="button" class="ghost">Not yet, save it</button>
@@ -97,11 +150,11 @@
     </div>
   </section>
 
-  <section class="step pop" id="s-done">
+  <section class="step" id="s-done">
+    <svg class="seal" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="34"/><circle class="r2" cx="37" cy="37" r="29"/><path d="M37 49.5c-1.2-1-9.5-6.900-9.500-13.300 0-3.400 2.500-5.700 5.300-5.700 1.800 0 3.300.9 4.200 2.300.9-1.400 2.400-2.300 4.200-2.300 2.800 0 5.300 2.300 5.300 5.700 0 6.400-8.300 12.300-9.500 13.300z"/></svg>
     <div class="caps rule">It's official</div>
     <h1 class="name"></h1>
     <p id="done-line"></p>
-    <div class="spark"><i>✦</i> ♥ <i>✦</i></div>
     <div class="btns"><a class="pill" id="b-text" href="#">Text it to me</a></div>
     <p class="small" id="status"></p>
   </section>
@@ -110,7 +163,7 @@
     <div class="caps rule">Saved for later</div>
     <h2 class="name"></h2>
     <p>It's yours whenever you're ready. Tap the card again to cash it in.</p>
-    <div class="spark"><i>✦</i> ♥ <i>✦</i></div>
+    <div class="orn"><b>♥</b></div>
   </section>
 
   <section class="step" id="s-error">
@@ -140,7 +193,13 @@ const CARDS = {                               // "in" = A Night In, "out" = A Da
 };
 // --------------------------------
 const $ = x => document.getElementById(x);
-const show = id => { document.querySelectorAll(".step").forEach(s => s.classList.toggle("on", s.id === id)); };
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const show = (id, now) => {                    // the current screen eases out, then the next one settles in line by line
+  const go = () => document.querySelectorAll(".step").forEach(s => { s.classList.remove("leave"); s.classList.toggle("on", s.id === id); });
+  const cur = document.querySelector(".step.on");
+  if (now || calm || !cur || cur.id === id) return go();
+  cur.classList.add("leave"); setTimeout(go, 200);
+};
 const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -149,16 +208,42 @@ const raw = new URLSearchParams(location.search).get("c") || location.hash.repla
 const id = String(raw || "").padStart(2, "0");
 const card = CARDS[id];
 
-function burst() {
-  const colors = ["#D4AF4C", "#C2323A", "#D4AF4C", "#7A8C5C"];
-  for (let i = 0; i < 34; i++) {
-    const b = document.createElement("span"), a = Math.random() * Math.PI * 2, r = 90 + Math.random() * 150;
-    b.className = "bit" + (i % 4 === 0 ? " star" : i % 4 === 2 ? " star gold" : ""); if (i % 4 === 0) b.textContent = "♥"; if (i % 4 === 2) b.textContent = "✦";
-    b.style.background = colors[i % colors.length];
-    b.style.setProperty("--dx", Math.cos(a) * r + "px"); b.style.setProperty("--dy", Math.sin(a) * r + "px");
-    b.style.animationDelay = Math.random() * 0.15 + "s";
-    $("card").appendChild(b); setTimeout(() => b.remove(), 1500);
+// Gold dust drifting up behind the card.
+if (!calm) for (let i = 0; i < 16; i++) {
+  const m = document.createElement("span"), z = 2 + Math.random() * 3;
+  m.className = "mote"; m.style.cssText = `left:${Math.random() * 100}%;width:${z}px;height:${z}px;--o:${(.18 + Math.random() * .4).toFixed(2)};--sx:${(Math.random() * 60 - 30).toFixed(0)}px;animation-duration:${(11 + Math.random() * 12).toFixed(1)}s;animation-delay:${(-Math.random() * 20).toFixed(1)}s`;
+  $("sky").appendChild(m);
+}
+
+// Confetti: gold foil, red hearts. Pieces tumble, catch the light and fall.
+let bits = [], raf = 0;
+function burst(n = 90) {
+  if (calm) return;
+  const cv = $("fx"), dpr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  const r = $("card").getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height * .36;
+  const golds = ["#D4AF4C", "#F3DE9A", "#B8902F", "#E9CF7F"];
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.5, v = 5 + Math.random() * 11, heart = i % 5 === 0;
+    bits.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, rot: Math.random() * 6.3, vr: (Math.random() - .5) * .3, flip: Math.random() * 6.3, vf: .12 + Math.random() * .2,
+      s: heart ? 9 + Math.random() * 7 : 5 + Math.random() * 6, c: heart ? "#C2323A" : golds[i % 4], heart, life: 0, max: 150 + Math.random() * 70 });
   }
+  if (raf) return;
+  const ctx = cv.getContext("2d"); let last = performance.now();
+  const tick = t => {
+    const k = Math.min((t - last) / 16.7, 2.5); last = t;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    bits = bits.filter(b => b.life < b.max && b.y < H + 40);
+    for (const b of bits) {
+      b.life += k; b.vy += .22 * k; b.vx *= Math.pow(.985, k); b.vy *= Math.pow(.99, k); b.x += b.vx * k; b.y += b.vy * k; b.rot += b.vr * k; b.flip += b.vf * k;
+      ctx.save(); ctx.globalAlpha = Math.min(1, (b.max - b.life) / 35); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.fillStyle = b.c;
+      if (b.heart) { const z = b.s / 16; ctx.scale(z, z); ctx.beginPath(); ctx.moveTo(0, 6); ctx.bezierCurveTo(-12, -3, -6, -12, 0, -5); ctx.bezierCurveTo(6, -12, 12, -3, 0, 6); ctx.fill(); }
+      else { ctx.scale(1, Math.cos(b.flip)); ctx.fillRect(-b.s / 2, -b.s * .32, b.s, b.s * .64); if (Math.cos(b.flip) > .85) { ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(-b.s / 2, -b.s * .32, b.s, b.s * .2); } }
+      ctx.restore();
+    }
+    raf = bits.length ? requestAnimationFrame(tick) : (ctx.clearRect(0, 0, W, H), 0);
+  };
+  raf = requestAnimationFrame(tick);
 }
 
 if (new URLSearchParams(location.search).get("reset")) {   // for testing: add &reset=1 to a card link to forget this phone's history for it
@@ -171,7 +256,7 @@ if (!card) {
   show("s-error");
 } else {
   const [cat, name, deal] = card;
-  if (cat === "out") document.body.classList.add("out");
+  if (cat === "out") { document.body.classList.add("out"); document.querySelector('meta[name="theme-color"]').content = "#E6E2DA"; }
   $("category").textContent = cat === "out" ? "A Day Out" : "A Night In";
   document.querySelectorAll(".name").forEach(e => e.textContent = name);
   document.querySelectorAll(".deal").forEach(e => e.textContent = deal);
@@ -200,11 +285,11 @@ if (!card) {
   const finish = (line, text) => {
     const save = told => set("used-" + id, JSON.stringify({ line, text, told }));
     if (!EMAIL_KEY) {                           // no email set up: open Messages with the text written
-      save(true); done(line, text, "told"); $("b-text").style.display = "block"; burst();
+      save(true); done(line, text, "told"); $("b-text").style.display = "block";
       location.href = smsLink(text);
       return;
     }
-    save(false); done(line, text, "sending"); burst();
+    save(false); done(line, text, "sending"); setTimeout(() => burst(120), 1150);
     emailIt("Mystery coupon cashed in: " + name, text)
       .then(() => { save(true); done(line, text, "told"); })
       .catch(e => { done(line, text, "text"); if (new URLSearchParams(location.search).get("debug")) $("status").textContent += " [" + (e && e.name) + ": " + (e && e.message) + "]"; });
@@ -219,8 +304,11 @@ if (!card) {
   }
 
   $("b-reveal").addEventListener("click", () => {
-    const c = $("card"); c.classList.add("shake");
-    setTimeout(() => { c.classList.remove("shake"); show("s-reveal"); burst(); }, 820);
+    const c = $("card");                        // the card turns over: front away, reveal toward her, with a flash of gold
+    if (calm) return show("s-reveal", true);
+    c.classList.add("turn-out");
+    setTimeout(() => { show("s-reveal", true); c.classList.remove("turn-out"); c.classList.add("turn-in"); setTimeout(() => burst(110), 260); }, 400);
+    setTimeout(() => c.classList.remove("turn-in"), 2100);
   });
   let savedSent = false;
   $("b-save").addEventListener("click", () => {

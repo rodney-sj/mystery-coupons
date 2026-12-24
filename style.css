@@ -1,108 +1,156 @@
-/* Look and motion for the reveal page. Colours for both themes are the variables at the top. */
+/* Look and motion for the reveal page: a dark room under warm lamplight (night), the same room in morning light (day).
+   Colours for both themes are the variables at the top. */
+
 /* Fonts are served from this site (fonts/ folder), so no outside font service is contacted. */
 @font-face { font-family:"Playfair Display"; font-style:normal; font-weight:400; font-display:swap; src:url(fonts/playfair-display-latin-400-normal.woff2) format("woff2"); }
-@font-face { font-family:"Playfair Display"; font-style:normal; font-weight:700; font-display:swap; src:url(fonts/playfair-display-latin-700-normal.woff2) format("woff2"); }
-@font-face { font-family:"Playfair Display"; font-style:italic; font-weight:600; font-display:swap; src:url(fonts/playfair-display-latin-600-italic.woff2) format("woff2"); }
+@font-face { font-family:"Playfair Display"; font-style:italic; font-weight:500; font-display:swap; src:url(fonts/playfair-display-latin-500-italic.woff2) format("woff2"); }
 @font-face { font-family:"Montserrat"; font-style:normal; font-weight:500; font-display:swap; src:url(fonts/montserrat-latin-500-normal.woff2) format("woff2"); }
 @font-face { font-family:"Montserrat"; font-style:normal; font-weight:600; font-display:swap; src:url(fonts/montserrat-latin-600-normal.woff2) format("woff2"); }
-:root { --red:#C2323A; --bg0:#1B1B1F; --bg1:#060607; --card0:#242427; --card1:#161618; --ink:#F1EEE8; --muted:#A8A6A1; --field:#2A2A2D;
-        --gold:#D4AF4C; --gold2:#B8902F; --glint:#FFF1BF; --line:rgba(212,175,76,.55); --shadow:rgba(0,0,0,.6); --e:cubic-bezier(.22,1,.36,1); }
-body.out { --red:#B3262D; --bg0:#F3F0EA; --bg1:#D3CFC6; --card0:#FFFEFB; --card1:#F3F0EA; --ink:#1C1C1E; --muted:#6B665C; --field:#FFFFFF;
-        --gold:#A8801A; --gold2:#8C6A12; --glint:#E7C766; --line:rgba(168,128,26,.6); --shadow:rgba(60,50,30,.28); }
+@font-face { font-family:"Caveat"; font-style:normal; font-weight:500; font-display:swap; src:url(fonts/caveat-latin-500-normal.woff2) format("woff2"); }
+
+/* ---- Night theme (A Night In): matte black, cement white, silk gold, one earth tone ---- */
+:root {
+  --ground:#171412; --outside:#0D0B0A; --ink:#E6E0D4; --soft:#CFC8BB; --muted:#9A9186;
+  --gold:#C8A45C; --gold-line:#C8A45C; --earth:#B0714F; --line:rgba(200,164,92,.5); --faint:rgba(200,164,92,.3);
+  --lamp1:rgba(222,164,92,.22); --lamp2:rgba(222,164,92,.07); --flare:rgba(232,180,110,.34);
+  --tile:#2A2521; --btn:#E6E0D4; --btn-ink:#171412; --unl:#C8A45C; --unl-ink:#171412; --field:#221E1B; --grain:.08;
+  --e:cubic-bezier(.22,1,.36,1);
+}
+/* ---- Day theme (A Day Out): cement white in morning light ---- */
+body.out {
+  --ground:#E2DDD3; --outside:#CFC9BE; --ink:#1E1B18; --soft:#3A352F; --muted:#5F584E;
+  --gold:#6F5418; --gold-line:#8A6A24; --earth:#9A5A3C; --line:rgba(111,84,24,.6); --faint:rgba(111,84,24,.35);
+  --lamp1:rgba(255,247,228,.95); --lamp2:rgba(255,247,228,.4); --flare:rgba(255,250,236,.9);
+  --tile:#D2CCC0; --btn:#1E1B18; --btn-ink:#E2DDD3; --unl:#8A6A24; --unl-ink:#FBF8F1; --field:#EFEBE3; --grain:.1;
+}
+
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-html, body { min-height:100%; margin:0; }
-body { background:radial-gradient(120% 90% at 50% 30%, var(--bg0), var(--bg1)) fixed; color:var(--ink); font-family:"Playfair Display", Georgia, serif;
-       display:flex; align-items:center; justify-content:center; padding:20px; min-height:100vh; min-height:100dvh; overflow:hidden; perspective:1400px; }
+html, body { height:100%; margin:0; }
+html { background:var(--outside); }
+body { background:var(--outside); color:var(--ink); font-family:"Playfair Display", Georgia, serif; display:flex; align-items:center; justify-content:center; padding:20px; overflow:hidden; }
 
-/* slow gold dust drifting up behind the card */
-.sky { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
-.mote { position:absolute; bottom:-12px; border-radius:50%; background:var(--gold); box-shadow:0 0 8px 1px var(--gold); opacity:0; animation:drift linear infinite; }
-@keyframes drift { 0% { transform:translate3d(0,0,0); opacity:0; } 12% { opacity:var(--o); } 85% { opacity:var(--o); } 100% { transform:translate3d(var(--sx), -112vh, 0); opacity:0; } }
-#fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; }
+.card { position:relative; width:100%; max-width:420px; height:min(844px, calc(100vh - 40px)); height:min(844px, calc(100dvh - 40px)); border-radius:28px; overflow:hidden; background:var(--ground); box-shadow:0 30px 70px -20px rgba(0,0,0,.55); }
 
-.card { position:relative; width:100%; max-width:420px; border-radius:26px; padding:11px; background:linear-gradient(160deg, var(--card0), var(--card1));
-        box-shadow:0 1px 0 rgba(255,255,255,.07) inset, 0 30px 60px -18px var(--shadow), 0 10px 22px -10px var(--shadow); transform-style:preserve-3d;
-        overflow:hidden; }
-.card.arrive { animation:arrive 1s var(--e) backwards; }
-@keyframes arrive { from { opacity:0; transform:translateY(26px) scale(.965); } }
-.card::after { content:""; position:absolute; top:-20%; bottom:-20%; left:-60%; width:45%; pointer-events:none; transform:skewX(-18deg);
-        background:linear-gradient(90deg, transparent, rgba(255,241,191,.10), transparent); animation:sheen 7s ease-in-out 1.6s infinite; }
-@keyframes sheen { 0%, 62% { left:-60%; } 100% { left:130%; } }
-.card.turn-out { animation:turnOut .4s cubic-bezier(.55,0,.85,.35) forwards; }
-.card.turn-in { animation:turnIn .85s var(--e) backwards, glow 1.6s ease-out; }
-@keyframes turnOut { to { transform:rotateY(90deg) scale(.94); } }
-@keyframes turnIn { from { transform:rotateY(-90deg) scale(.94); } }
-@keyframes glow { 0% { box-shadow:0 0 0 0 rgba(212,175,76,.0), 0 30px 60px -18px var(--shadow); } 30% { box-shadow:0 0 46px 6px rgba(212,175,76,.45), 0 30px 60px -18px var(--shadow); } 100% { box-shadow:0 0 0 0 rgba(212,175,76,0), 0 30px 60px -18px var(--shadow); } }
+/* The lamp: one soft light that slowly breathes. */
+.lamp, .flare-light { position:absolute; left:-30%; top:6%; width:160%; aspect-ratio:1; border-radius:50%; pointer-events:none; }
+.lamp { background:radial-gradient(closest-side, var(--lamp1), var(--lamp2) 55%, transparent); animation:lampOn 2.6s ease-out backwards, breathe 9s ease-in-out 2.6s infinite; }
+body.out .lamp, body.out .flare-light { left:auto; right:-62%; top:-34%; }
+@keyframes lampOn { from { opacity:0; } }
+@keyframes breathe { 0%, 100% { transform:scale(1); } 50% { transform:scale(1.06); } }
+/* A single flare of the lamp when a coupon is revealed or cashed in. */
+.flare-light { background:radial-gradient(closest-side, var(--flare), transparent 70%); opacity:0; }
+.card.flare .flare-light { animation:flare 2s ease-out; }
+@keyframes flare { 0% { opacity:0; transform:scale(.8); } 25% { opacity:1; } 100% { opacity:0; transform:scale(1.25); } }
+.grain { position:absolute; inset:0; width:100%; height:100%; opacity:var(--grain); pointer-events:none; }
 
-.inner { position:relative; border:1px solid var(--line); border-radius:17px; padding:34px 24px 30px; text-align:center; min-height:500px; display:flex; align-items:center; justify-content:center; }
-.inner::before { content:""; position:absolute; inset:5px; border:1px solid var(--line); opacity:.45; border-radius:12px; pointer-events:none; }
-.tw { position:absolute; color:var(--gold); pointer-events:none; animation:twinkle 3.4s ease-in-out infinite; z-index:1; }
-@keyframes twinkle { 0%, 100% { opacity:.25; transform:scale(.7) rotate(0deg); } 50% { opacity:1; transform:scale(1.1) rotate(45deg); } }
-
-.step { display:none; flex-direction:column; align-items:center; gap:16px; width:100%; transition:opacity .2s ease, transform .2s ease; }
+.inner { position:absolute; inset:0; overflow-y:auto; padding:calc(52px + env(safe-area-inset-top)) 34px calc(34px + env(safe-area-inset-bottom)); }
+.step { display:none; min-height:100%; flex-direction:column; align-items:center; justify-content:space-between; gap:26px; text-align:center; transition:opacity .35s ease, transform .35s ease; }
 .step.on { display:flex; }
-.step.leave { opacity:0; transform:translateY(-8px); }
-/* each line of a screen settles in one after another */
-.step.on > * { animation:up .85s var(--e) calc(var(--i, 0) * 95ms + 60ms) backwards; }
-.step > :nth-child(2) { --i:1; } .step > :nth-child(3) { --i:2; } .step > :nth-child(4) { --i:3; } .step > :nth-child(5) { --i:4; } .step > :nth-child(6) { --i:5; } .step > :nth-child(7) { --i:6; }
-@keyframes up { from { opacity:0; transform:translateY(16px); filter:blur(6px); } }
+.step.leave { opacity:0; transform:scale(.985); }
+.grp { display:flex; flex-direction:column; align-items:center; gap:18px; width:100%; }
 
-.caps { font-family:"Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight:600; letter-spacing:.32em; text-indent:.32em; text-transform:uppercase; font-size:11.5px; color:var(--gold); }
-.rule { display:flex; align-items:center; gap:14px; width:100%; }
-.rule::before, .rule::after { content:""; flex:1; height:1px; }
-.rule::before { background:linear-gradient(90deg, transparent, var(--gold)); } .rule::after { background:linear-gradient(270deg, transparent, var(--gold)); }
-h1, h2 { font-style:italic; font-weight:600; margin:0; padding:0 .12em .1em; color:var(--ink); letter-spacing:-.005em;
-         background:linear-gradient(105deg, var(--ink) 0%, var(--ink) 40%, var(--gold) 47%, var(--glint) 50%, var(--gold) 53%, var(--ink) 60%, var(--ink) 100%);
-         background-size:280% 100%; background-position:120% 0; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
-h1 { font-size:44px; line-height:1.06; margin-top:4px; } h2 { font-size:29px; line-height:1.15; }
-.step.on > h1, .step.on > h2 { animation:up .95s var(--e) calc(var(--i, 0) * 95ms + 60ms) backwards, shine 5.2s ease-in-out 1.3s infinite; }
-@keyframes shine { 0% { background-position:120% 0; } 45%, 100% { background-position:-20% 0; } }
-p { font-size:17px; line-height:1.5; margin:0; max-width:29ch; }
-.small { font-family:"Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight:500; font-size:11.5px; letter-spacing:.06em; color:var(--muted); line-height:1.6; max-width:none; }
-.ask { font-weight:700; }
+/* Each line surfaces on its own, one after another. --i is its place in the order. */
+.step.on .r { animation:rise var(--dur, 1.4s) var(--e) calc(var(--i, 0) * var(--gap, 170ms) + var(--base, 250ms)) backwards; }
+#s-front { --gap:330ms; --base:800ms; --dur:1.6s; }
+#s-reveal { --gap:230ms; --base:450ms; --dur:1.5s; }
+@keyframes rise { from { opacity:0; transform:translateY(14px); filter:blur(6px); } }
 
-/* ornament: two hairlines growing out from a beating heart */
-.orn { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; color:var(--red); font-size:17px; line-height:1; }
-.orn::before, .orn::after { content:""; width:64px; height:1px; transform-origin:right; animation:grow 1.1s var(--e) .5s backwards; }
-.orn::before { background:linear-gradient(90deg, transparent, var(--gold)); } .orn::after { background:linear-gradient(270deg, transparent, var(--gold)); transform-origin:left; }
-.orn b { font-weight:400; display:inline-block; animation:beat 2.6s ease-in-out 1.2s infinite; }
-@keyframes grow { from { transform:scaleX(0); opacity:0; } }
-@keyframes beat { 0%, 30%, 100% { transform:scale(1); } 10% { transform:scale(1.28); } 20% { transform:scale(1.08); } }
+.caps { font-family:"Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight:500; font-size:11px; letter-spacing:.3em; text-indent:.3em; text-transform:uppercase; color:var(--muted); }
+.caps.gold { font-weight:600; letter-spacing:.34em; text-indent:.34em; color:var(--gold); }
+.caps.ink { font-weight:600; color:var(--ink); }
+h1, h2 { margin:0; font-style:italic; font-weight:500; color:var(--ink); }
+h1 { font-size:clamp(42px, 13vw, 56px); line-height:1.06; }
+h2 { font-size:clamp(30px, 9.4vw, 40px); line-height:1.1; }
+#s-reveal h1 { font-size:clamp(38px, 12vw, 50px); }
+#s-done h1 { font-size:clamp(32px, 10vw, 42px); }
+.hair { width:56px; height:1px; background:var(--gold-line); }
+.step.on .hair.r { animation-name:draw; }
+@keyframes draw { from { transform:scaleX(0); } }
+p { margin:0; max-width:270px; font-size:17px; line-height:1.55; color:var(--soft); }
+.small { font-family:"Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight:500; font-size:11.5px; letter-spacing:.06em; line-height:1.6; color:var(--muted); max-width:none; }
+/* The handwritten line. */
+.note { font-family:"Caveat", "Bradley Hand", cursive; font-weight:500; font-size:27px; line-height:1.2; color:var(--gold); transform:rotate(-2deg); max-width:300px; }
+.note:empty { display:none; }
+.note svg { display:inline-block; width:26px; height:26px; vertical-align:-5px; margin-left:5px; }
 
-.btns { display:flex; flex-direction:column; gap:11px; width:100%; max-width:300px; margin-top:6px; }
-button, a.pill { position:relative; overflow:hidden; display:block; width:100%; font-family:"Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight:600; letter-spacing:.2em; text-indent:.2em; text-transform:uppercase;
-        font-size:12px; line-height:1.35; border-radius:999px; padding:16px 20px; cursor:pointer; text-decoration:none; text-align:center; border:0; color:#1C1A14;
-        background:linear-gradient(135deg, #EBD389 0%, #C9A13B 42%, #F3E1A6 58%, #B98E2C 100%); box-shadow:0 1px 0 rgba(255,255,255,.55) inset, 0 10px 22px -10px rgba(150,110,20,.75);
-        transition:transform .18s var(--e), box-shadow .18s var(--e), background-color .2s; }
-button::after, a.pill::after { content:""; position:absolute; top:0; bottom:0; left:-70%; width:50%; transform:skewX(-20deg); background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation:sweep 4.6s ease-in-out 2s infinite; }
-@keyframes sweep { 0%, 70% { left:-70%; } 100% { left:140%; } }
-button.ghost { background:transparent; color:var(--ink); box-shadow:0 0 0 1px var(--line) inset; }
-button.ghost::after { display:none; }
-button:active, a.pill:active { transform:scale(.965); box-shadow:0 1px 0 rgba(255,255,255,.4) inset, 0 4px 10px -6px rgba(150,110,20,.7); }
-button.ghost:active { box-shadow:0 0 0 1px var(--gold) inset; background:rgba(212,175,76,.08); }
+/* Press and hold: the ring closes while her thumb is down. */
+.hold { position:relative; width:132px; height:132px; padding:0; border:0; border-radius:50%; background:rgba(200,164,92,.06); cursor:pointer; display:grid; place-items:center;
+        touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .3s var(--e); }
+.hold .ring { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+.hold circle { fill:none; }
+.hold .track { stroke:var(--faint); stroke-width:1; }
+.hold .fill { stroke:var(--gold-line); stroke-width:2; stroke-linecap:round; stroke-dasharray:377; stroke-dashoffset:377; transition:stroke-dashoffset .35s linear; }
+.hold.holding { transform:scale(.96); }
+.hold.holding .fill { stroke-dashoffset:0; transition-duration:1.5s; }
+.hold .heart { width:26px; height:26px; fill:var(--earth); animation:beat 2.8s ease-in-out 4s infinite; }
+@keyframes beat { 0%, 30%, 100% { transform:scale(1); } 10% { transform:scale(1.22); } 20% { transform:scale(1.06); } }
+
+.btn { display:block; width:100%; min-height:54px; padding:17px 20px; border:0; border-radius:999px; background:var(--btn); color:var(--btn-ink); cursor:pointer; text-decoration:none; text-align:center;
+       font-family:"Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight:600; font-size:12px; line-height:1.45; letter-spacing:.24em; text-indent:.24em; text-transform:uppercase; transition:transform .2s var(--e), opacity .2s; }
+.btn.ghost { min-height:48px; padding:14px 20px; background:transparent; color:var(--ink); box-shadow:0 0 0 1px var(--line) inset; }
+.btn:active { transform:scale(.97); opacity:.85; }
+.link { min-height:44px; padding:0 16px; border:0; background:transparent; color:var(--muted); cursor:pointer; text-decoration:underline; text-underline-offset:4px;
+        font-family:"Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight:500; font-size:11.5px; letter-spacing:.06em; }
 input[type=date] { font:inherit; font-size:18px; padding:13px 14px; border:1px solid var(--line); border-radius:14px; background:var(--field); color:var(--ink); color-scheme:dark; width:100%; max-width:300px; text-align:center; }
 body.out input[type=date] { color-scheme:light; }
 
-/* the seal on the confirmation screen: a gold ring that draws itself around a heart */
+/* The expiry line. On an unlimited coupon the date is struck through, fades, and "No expiry" takes its place. */
+.exp { display:grid; place-items:center; min-height:46px; }
+.exp > * { grid-area:1 / 1; }
+.exp-date { position:relative; font-size:12px; }
+.exp-new { display:none; align-items:center; gap:10px; font-style:italic; font-weight:500; font-size:22px; line-height:1.2; color:var(--gold); }
+.exp-new svg { width:30px; height:15px; fill:none; stroke:var(--gold-line); stroke-width:1.7; stroke-linecap:round; }
+.exp.unl .exp-new { display:flex; }
+.exp.unl .exp-date { opacity:0; filter:blur(8px); }
+.exp.unl .exp-date::after { content:""; position:absolute; left:-8px; right:-8px; top:50%; height:1.5px; background:var(--gold-line); transform-origin:left center; }
+.step.on .exp.unl .exp-date { animation:dissolve 1s ease-in 5.6s backwards; }
+.step.on .exp.unl .exp-date::after { animation:draw .8s cubic-bezier(.6,0,.2,1) 4.6s backwards; }
+.step.on .exp.unl .exp-new { animation:surface 1.4s var(--e) 6.3s backwards, glow 1.9s ease-in-out 7.7s 2; }
+@keyframes dissolve { from { opacity:1; filter:blur(0); } }
+@keyframes surface { from { opacity:0; filter:blur(8px); transform:scale(.9); } }
+@keyframes glow { 50% { filter:drop-shadow(0 0 12px rgba(222,164,92,.95)); } }
+
+/* The seal on the confirmation: a ring that draws itself around a heart. */
 .seal { width:74px; height:74px; }
-.seal circle { fill:none; stroke:var(--gold); stroke-width:1.5; stroke-linecap:round; stroke-dasharray:214; stroke-dashoffset:214; transform:rotate(-90deg); transform-origin:center; }
-.seal .r2 { stroke-width:.8; opacity:.5; stroke-dasharray:182; stroke-dashoffset:182; }
-.seal path { fill:var(--red); transform-origin:center; transform:scale(0); }
-.step.on .seal circle { animation:draw 1.3s var(--e) .25s forwards; }
-.step.on .seal .r2 { animation-delay:.45s; }
-.step.on .seal path { animation:stamp .7s cubic-bezier(.2,1.5,.4,1) 1s forwards, beat 2.6s ease-in-out 2.4s infinite; }
-@keyframes draw { to { stroke-dashoffset:0; } }
-@keyframes stamp { to { transform:scale(1); } }
-#s-done h1 { font-size:36px; }
-/* on a phone the card is the whole screen, edge to edge, painted under the status bar and home indicator */
+.seal circle { fill:none; stroke:var(--gold-line); stroke-width:1.5; stroke-linecap:round; stroke-dasharray:214; stroke-dashoffset:0; transform:rotate(-90deg); transform-origin:center; }
+.seal path { fill:var(--earth); transform-origin:center; }
+.step.on .seal circle { animation:ringDraw 1.5s var(--e) .4s backwards; }
+.step.on .seal path { animation:stamp .8s cubic-bezier(.2,1.5,.4,1) 1.3s backwards; }
+@keyframes ringDraw { from { stroke-dashoffset:214; } }
+@keyframes stamp { from { transform:scale(0); } }
+
+/* The collection. */
+.step.list { justify-content:flex-start; gap:24px; }
+.step.list .grp { gap:12px; }
+.decks { width:100%; display:flex; flex-direction:column; gap:22px; text-align:left; }
+.deck-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+.deck-head b { font-style:italic; font-weight:500; font-size:20px; }
+.tiles { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+.tile { min-height:88px; padding:10px 8px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; }
+.tile b { font-style:italic; font-weight:500; font-size:15px; line-height:1.15; color:var(--soft); }
+.tile span { font-family:"Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight:500; font-size:11px; letter-spacing:.06em; color:var(--muted); }
+.tile.sealed { box-shadow:0 0 0 1px var(--faint) inset; }
+.tile.sealed b { font-family:"Montserrat", "Helvetica Neue", Arial, sans-serif; font-style:normal; font-weight:600; font-size:11px; letter-spacing:.24em; text-indent:.24em; text-transform:uppercase; color:var(--ink); }
+.tile.saved { box-shadow:0 0 0 1px var(--line) inset; }
+.tile.saved b { color:var(--ink); }
+.tile.used { background:var(--tile); }
+.tile.unl { background:var(--unl); }
+.tile.unl b, .tile.unl span { color:var(--unl-ink); }
+.tile.unl span { font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
+#list-hint { font-size:25px; transform:rotate(-1.5deg); }
+
+/* On a phone the page is the whole screen, edge to edge, painted under the status bar and home indicator. */
 @media (max-width:560px) {
-  html { background:var(--card1); } body { padding:0; align-items:stretch; background:var(--card1); }
-  .card { max-width:none; min-height:100vh; min-height:100dvh; border-radius:0; box-shadow:none; display:flex;
-          padding:max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-  .inner { flex:1; min-height:0; }
-  .sky { z-index:2; }
-  h1 { font-size:clamp(40px, 12.5vw, 54px); } h2 { font-size:clamp(28px, 8.4vw, 36px); } p { font-size:18px; }
-  .btns { max-width:330px; } button, a.pill { padding:18px 20px; font-size:12.5px; }
+  html, body { background:var(--ground); }
+  body { padding:0; align-items:stretch; }
+  .card { max-width:none; height:100vh; height:100dvh; border-radius:0; box-shadow:none; }
 }
-@media (max-width:360px) { .inner { padding:28px 18px 26px; } }
-@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } .seal circle { stroke-dashoffset:0; } .seal path { transform:none; } h1, h2 { background-position:-20% 0; } }
+/* Short screens: tighten up so nothing needs scrolling. */
+@media (max-height:700px) {
+  .inner { padding-top:calc(34px + env(safe-area-inset-top)); padding-bottom:calc(22px + env(safe-area-inset-bottom)); }
+  .step { gap:18px; } .grp { gap:13px; }
+  .hold { width:108px; height:108px; }
+  h1 { font-size:clamp(36px, 11vw, 46px); } #s-reveal h1 { font-size:clamp(32px, 10vw, 42px); }
+  .note { font-size:24px; } .btn { min-height:50px; padding:15px 20px; } .tile { min-height:74px; }
+}
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }

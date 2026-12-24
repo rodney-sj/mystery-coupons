@@ -10,9 +10,10 @@ Live page: https://rodney-sj.github.io/mystery-coupons/?c=01 (change `01` to any
 1. Each NFC card stores one link, for example `https://rodney-sj.github.io/mystery-coupons/?c=07`.
    The only thing that differs between cards is the number at the end.
 2. The page reads that number, looks it up in `coupons.js`, and shows the matching coupon.
-3. She taps **Reveal it**, sees the coupon, and chooses to cash it in or save it for later.
+3. She presses and holds the ring to reveal the coupon, then chooses to cash it in or save it for later.
 4. If she cashes it in, she either picks a date or leaves the details to me.
 5. The page emails me what she chose, and her phone remembers that the coupon has been used.
+6. **See your coupons** shows all twelve and where each stands: sealed, saved, used, or unlimited.
 
 Because the cards only hold a number, **everything on the page can change without rewriting a card.**
 
@@ -24,7 +25,7 @@ Because the cards only hold a number, **everything on the page can change withou
 | `index.html` | The screens and the wording on them ("Would you like to cash in this coupon?") | When you want to reword a screen |
 | `style.css` | Colours, fonts, layout, animations | When you want to change the look |
 | `app.js` | The behaviour: reveal, cash-in flow, email, confetti | Rarely |
-| `fonts/` | The two typefaces, served from this site | Never |
+| `fonts/` | The three typefaces (title serif, small caps sans, handwriting), served from this site | Never |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are | Never |
 
 ## Common changes
@@ -42,12 +43,25 @@ Edit the name and the promise on that card's line:
 
 The first item is the deck (`"in"` or `"out"`), the second is the name, the third is the line under it.
 
+### Add a handwritten note, or make a coupon unlimited
+
+A coupon line can end with an optional fourth item holding extras:
+
+```js
+"01": ["in", "Back Massage", "Thirty minutes... or more, LOL.", { note: "I've been looking forward to this one", mark: "smirk", unlimited: true }],
+```
+
+- `note`: a short handwritten line shown under the promise. Leave it off for no note.
+- `mark`: a small drawing at the end of the note, either `"smirk"` or `"heart"`.
+- `unlimited: true`: the coupon never expires and can be cashed in again and again. On the reveal, the expiry date
+  is struck through and replaced with "No expiry. Unlimited."
+
 ### Start a fresh round with the same cards
 
 To reuse the 12 printed coupons for a new set of activities:
 
 1. Rewrite the names and promises in `CARDS`.
-2. Change `ROUND` to a new word, for example `"round2"`. This makes every phone forget which coupons were cashed in.
+2. Change `ROUND` to a new word, for example `"r2"`. This makes every phone forget which coupons were seen and cashed in.
 3. Move `LAST_DAY` and `LAST_DAY_TEXT` if the new round has a new expiry.
 
 No card needs rewriting.
@@ -80,8 +94,9 @@ There are two themes: `"night"` (dark page) and `"day"` (light page).
 
 ### Change the look
 
-Colours for both themes are the variables at the top of `style.css` (`:root` is the night theme, `body.out` is the
-day theme). The fonts are declared at the top of `style.css` and stored in `fonts/`.
+The design is "lamplight": matte black, cement white, silk gold as thin lines, one earth tone, and a single soft
+glow. Colours for both themes are the variables at the top of `style.css` (`:root` is the night theme, `body.out` is
+the day theme). The fonts are declared at the top of `style.css` and stored in `fonts/`.
 
 ## The cards
 
@@ -99,9 +114,12 @@ another address.
 ## Testing
 
 - Open any card link in a browser to see what that card shows.
-- Add `&reset=1` to make that phone forget it cashed in that card: `?c=08&reset=1`. Never write this version to a card.
+- Add `&reset=1` to make that phone forget that card: `?c=08&reset=1`. Use `&reset=all` to forget every card at once.
+  Never write either version to a card.
+- Open the address with no card number to see the collection: `https://rodney-sj.github.io/mystery-coupons/`.
+- On a computer, press and hold the ring with the mouse. With the keyboard, focus it and press Enter.
 - Add `&debug=1` to see the error text if an email fails to send.
-- **Cash it in** and **Not yet, save it** send real emails. **Reveal it** alone sends nothing.
+- **Cash it in** and **Save it for later** send real emails. Revealing alone sends nothing.
 - "Cashed in" is remembered per phone and per browser. Testing on one phone does not affect another.
 - If a change does not show up, refresh the page once. The browser may be holding the previous version.
 
@@ -132,8 +150,9 @@ What the page does on her phone:
   cookies. A content security policy in `index.html` makes the browser refuse any script that is not one of these files.
 - **Makes one kind of outside connection:** the email to SplitForms when she cashes in or saves a coupon. It carries
   the coupon name, the card number and her choice (the date, or "you handle it"). No name, phone number or location.
-- **Stores one small note per cashed-in coupon** in that browser's local storage, so a used coupon stays used. It
-  never leaves the phone.
+- **Stores a small note per coupon** in that browser's local storage: that it has been revealed, and when it was cashed
+  in. This is what keeps a used coupon used and fills in the collection. It never leaves the phone, so the collection
+  on her phone only reflects what was done on her phone.
 - **Asks for no permissions:** no location, camera, contacts or notifications.
 - **Never fills in a recipient.** The text-message fallback opens Messages with the text written; she picks who gets it.
 

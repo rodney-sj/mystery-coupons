@@ -3,85 +3,132 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1D1D20">
+<meta name="theme-color" content="#171412">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <!-- Only this site's own files may run or load. The one outside connection allowed is the email service. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://splitforms.com; base-uri 'none'; form-action 'none'">
 <title>Mystery Coupon</title>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-<div class="sky" id="sky"></div>
-<canvas id="fx"></canvas>
-<main class="card arrive" id="card">
-  <span class="tw" style="left:8%;top:4.4%;font-size:12px">✦</span><span class="tw" style="right:9%;top:5%;font-size:9px;animation-delay:.9s">✦</span><span class="tw" style="left:9%;bottom:5%;font-size:9px;animation-delay:1.7s">✦</span><span class="tw" style="right:8%;bottom:4.4%;font-size:12px;animation-delay:.4s">✦</span>
+<main class="card" id="card">
+  <div class="lamp" aria-hidden="true"></div>
+  <div class="flare-light" aria-hidden="true"></div>
+  <svg class="grain" aria-hidden="true"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
 <div class="inner">
 
+  <!-- The unrevealed card. She presses and holds the ring. -->
   <section class="step on" id="s-front">
-    <div class="caps rule">Mystery coupon</div>
-    <h1 id="category">A Night In</h1>
-    <div class="orn"><b>♥</b></div>
-    <div class="btns"><button id="b-reveal" type="button">Reveal it</button></div>
-    <p class="small">Good through <span class="last-day">December 31, 2027</span></p>
+    <div class="caps gold r greeting" style="--i:0">Good evening</div>
+    <div class="grp">
+      <div class="caps r" style="--i:1">Mystery coupon</div>
+      <h1 class="r" id="category" style="--i:2">A Night In</h1>
+      <div class="hair r" style="--i:3"></div>
+      <div class="caps r" id="number" style="--i:4">No. 01 of 12</div>
+    </div>
+    <div class="grp r" style="--i:6">
+      <button class="hold" id="b-reveal" type="button" aria-label="Hold to reveal this coupon">
+        <svg class="ring" viewBox="0 0 132 132" aria-hidden="true"><circle class="track" cx="66" cy="66" r="60"/><circle class="fill" cx="66" cy="66" r="60"/></svg>
+        <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C10.4 19.2 4 14.5 4 9.3 4 6.6 6 4.7 8.3 4.7c1.500 0 2.900.800 3.700 2 .800-1.200 2.200-2 3.700-2C18 4.700 20 6.600 20 9.300c0 5.200-6.400 9.900-8 11.200z"/></svg>
+      </button>
+      <div class="caps ink" id="hold-label">Hold to reveal</div>
+      <p class="small">Good through <span class="last-day">December 31, 2027</span></p>
+    </div>
   </section>
 
+  <!-- What the coupon is. -->
   <section class="step" id="s-reveal">
-    <div class="caps rule">You got</div>
-    <h1 class="name"></h1>
-    <p class="deal"></p>
-    <div class="orn"><b>♥</b></div>
-    <p class="ask">Would you like to cash in this coupon?</p>
-    <div class="btns">
-      <button id="b-cash" type="button">Yes, cash it in</button>
-      <button id="b-save" type="button" class="ghost">Not yet, save it</button>
+    <div class="caps gold r" style="--i:0">You got</div>
+    <div class="grp">
+      <h1 class="name r" style="--i:1"></h1>
+      <div class="hair r" style="--i:2"></div>
+      <p class="deal r" style="--i:3"></p>
+      <p class="note r" id="note" style="--i:5"></p>
+    </div>
+    <div class="grp r" style="--i:7">
+      <div class="exp" id="exp">
+        <div class="exp-date small">Good through <span class="last-day">December 31, 2027</span></div>
+        <div class="exp-new"><svg viewBox="0 0 32 16" aria-hidden="true"><path d="M8 3c-6.500 0-6.500 10 0 10 4 0 6-3.500 8-5 2-1.500 4-5 8-5 6.500 0 6.500 10 0 10-4 0-6-3.500-8-5-2-1.500-4-5-8-5z"/></svg>No expiry. Unlimited.</div>
+      </div>
+      <button class="btn" id="b-cash" type="button">Cash it in</button>
+      <button class="btn ghost" id="b-save" type="button">Save it for later</button>
     </div>
   </section>
 
   <section class="step" id="s-how">
-    <div class="caps rule">Cashing in</div>
-    <h2 class="name"></h2>
-    <p>Would you like to set the date, or should I handle that?</p>
-    <div class="btns">
-      <button id="b-pick" type="button">Yeah, I'll pick the date</button>
-      <button id="b-him" type="button" class="ghost">Nope, don't want to use my brain</button>
+    <div class="caps gold r" style="--i:0">Cashing in</div>
+    <div class="grp">
+      <h2 class="name r" style="--i:1"></h2>
+      <div class="hair r" style="--i:2"></div>
+      <p class="r" style="--i:3">Would you like to set the date, or should I handle that?</p>
+    </div>
+    <div class="grp r" style="--i:4">
+      <button class="btn" id="b-pick" type="button">Yeah, I'll pick the date</button>
+      <button class="btn ghost" id="b-him" type="button">Nope, don't want to use my brain</button>
     </div>
   </section>
 
   <section class="step" id="s-date">
-    <div class="caps rule">Pick your day</div>
-    <h2 class="name"></h2>
-    <input type="date" id="date" aria-label="Date for this coupon">
-    <p class="small" id="date-note">Any day through <span class="last-day">December 31, 2027</span>.</p>
-    <div class="btns">
-      <button id="b-confirm" type="button">Lock it in</button>
-      <button id="b-back" type="button" class="ghost">Go back</button>
+    <div class="caps gold r" style="--i:0">Pick your day</div>
+    <div class="grp">
+      <h2 class="name r" style="--i:1"></h2>
+      <input class="r" style="--i:2" type="date" id="date" aria-label="Date for this coupon">
+      <p class="small r" id="date-note" style="--i:3">Any day through <span class="last-day">December 31, 2027</span>.</p>
+    </div>
+    <div class="grp r" style="--i:4">
+      <button class="btn" id="b-confirm" type="button">Lock it in</button>
+      <button class="btn ghost" id="b-back" type="button">Go back</button>
     </div>
   </section>
 
   <section class="step" id="s-done">
-    <svg class="seal" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="34"/><circle class="r2" cx="37" cy="37" r="29"/><path d="M37 49.5c-1.2-1-9.5-6.900-9.500-13.300 0-3.400 2.500-5.700 5.300-5.700 1.800 0 3.300.9 4.200 2.300.9-1.400 2.400-2.300 4.200-2.300 2.800 0 5.300 2.300 5.300 5.700 0 6.400-8.300 12.300-9.500 13.300z"/></svg>
-    <div class="caps rule">It's official</div>
-    <h1 class="name"></h1>
-    <p id="done-line"></p>
-    <div class="btns"><a class="pill" id="b-text" href="#">Text it to me</a></div>
-    <p class="small" id="status"></p>
+    <div class="caps gold r" style="--i:0">It's official</div>
+    <div class="grp">
+      <svg class="seal" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="34"/><path d="M37 49.5c-1.200-1-9.500-6.900-9.500-13.300 0-3.400 2.500-5.700 5.300-5.700 1.800 0 3.300.900 4.200 2.300.900-1.400 2.400-2.300 4.200-2.300 2.800 0 5.300 2.300 5.300 5.700 0 6.400-8.300 12.300-9.500 13.300z"/></svg>
+      <h1 class="name r" style="--i:2"></h1>
+      <p class="r" id="done-line" style="--i:3"></p>
+    </div>
+    <div class="grp r" style="--i:5">
+      <a class="btn" id="b-text" href="#">Text it to me</a>
+      <p class="small" id="status"></p>
+      <button class="link" type="button" data-list>See your coupons</button>
+    </div>
   </section>
 
   <section class="step" id="s-saved">
-    <div class="caps rule">Saved for later</div>
-    <h2 class="name"></h2>
-    <p>It's yours whenever you're ready. Tap the card again to cash it in.</p>
-    <div class="orn"><b>♥</b></div>
+    <div class="caps gold r" style="--i:0">Saved for later</div>
+    <div class="grp">
+      <h2 class="name r" style="--i:1"></h2>
+      <div class="hair r" style="--i:2"></div>
+      <p class="r" style="--i:3">It's yours whenever you're ready. Tap the card again to cash it in.</p>
+    </div>
+    <div class="grp r" style="--i:4">
+      <button class="link" type="button" data-list>See your coupons</button>
+    </div>
+  </section>
+
+  <!-- The collection: every coupon, and where each one stands on this phone. -->
+  <section class="step list" id="s-list">
+    <div class="grp r" style="--i:0">
+      <div class="caps gold">Your coupons</div>
+      <h2 id="list-title">Twelve still waiting</h2>
+    </div>
+    <div class="decks r" id="decks" style="--i:1"></div>
+    <div class="grp r" style="--i:2">
+      <p class="note" id="list-hint">Rumor is one of these never runs out.</p>
+      <button class="link" id="b-list-back" type="button">Back</button>
+    </div>
   </section>
 
   <section class="step" id="s-error">
-    <div class="caps rule">Hmm</div>
-    <p id="error-line">This card didn't read right. Try tapping it again.</p>
+    <div class="caps gold r" style="--i:0">Hmm</div>
+    <p class="r" id="error-line" style="--i:1">This card didn't read right. Try tapping it again.</p>
+    <div></div>
   </section>
 
 </div></main>
-<script src="coupons.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="coupons.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0E0E0F">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1D1D20">
 <meta name="robots" content="noindex, nofollow">
 <title>Mystery Coupon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,7 +98,17 @@
   @keyframes draw { to { stroke-dashoffset:0; } }
   @keyframes stamp { to { transform:scale(1); } }
   #s-done h1 { font-size:36px; }
-  @media (max-width:360px) { h1 { font-size:38px; } .inner { padding:28px 18px 26px; } }
+  /* on a phone the card is the whole screen, edge to edge, painted under the status bar and home indicator */
+  @media (max-width:560px) {
+    html { background:var(--card1); } body { padding:0; align-items:stretch; background:var(--card1); }
+    .card { max-width:none; min-height:100vh; min-height:100dvh; border-radius:0; box-shadow:none; display:flex;
+            padding:max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    .inner { flex:1; min-height:0; }
+    .sky { z-index:2; }
+    h1 { font-size:clamp(40px, 12.5vw, 54px); } h2 { font-size:clamp(28px, 8.4vw, 36px); } p { font-size:18px; }
+    .btns { max-width:330px; } button, a.pill { padding:18px 20px; font-size:12.5px; }
+  }
+  @media (max-width:360px) { .inner { padding:28px 18px 26px; } }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } .seal circle { stroke-dashoffset:0; } .seal path { transform:none; } h1, h2 { background-position:-20% 0; } }
 </style>
 </head>
@@ -256,7 +266,7 @@ if (!card) {
   show("s-error");
 } else {
   const [cat, name, deal] = card;
-  if (cat === "out") { document.body.classList.add("out"); document.querySelector('meta[name="theme-color"]').content = "#E6E2DA"; }
+  if (cat === "out") { document.body.classList.add("out"); document.querySelector('meta[name="theme-color"]').content = "#F9F7F3"; }
   $("category").textContent = cat === "out" ? "A Day Out" : "A Night In";
   document.querySelectorAll(".name").forEach(e => e.textContent = name);
   document.querySelectorAll(".deal").forEach(e => e.textContent = deal);
